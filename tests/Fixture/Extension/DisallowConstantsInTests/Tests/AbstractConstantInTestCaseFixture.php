@@ -17,6 +17,8 @@ abstract class AbstractConstantInTestCaseFixture extends TestCase
         return SourceConstantFixture::TYPE
             . SourceEnumFixture::FR->value
             . \DateTimeInterface::ATOM
-            . ConstantFixture::VALUE;
+            . ConstantFixture::VALUE
+            . SourceConstantFixture::class
+            . \DateTimeInterface::class;
     }
 }

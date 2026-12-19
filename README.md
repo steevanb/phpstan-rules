@@ -86,7 +86,7 @@ final class BarTest extends TestCase {}
 Inside a `PHPUnit\Framework\TestCase` subclass, using a class constant of the tested code is reported: a test asserts
 literal values, so that changing the value of a constant breaks the test.
 
-Enum cases and constants declared in `testsDirectories` stay allowed.
+Enum cases, `::class` and constants declared in `testsDirectories` stay allowed.
 
 ```php
 final class FooTest extends TestCase
