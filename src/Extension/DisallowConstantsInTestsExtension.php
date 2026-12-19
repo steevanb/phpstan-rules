@@ -46,6 +46,7 @@ final readonly class DisallowConstantsInTestsExtension implements RestrictedClas
         if (
             $this->isInTestCase($scope) === false
             || $constantFileName === null
+            || $constantReflection->getName() === 'class'
             || $declaringClass->isEnum()
             || $this->isInTestsDirectory($constantFileName)
         ) {
