@@ -9,6 +9,8 @@ PHPStan rules:
 | `DisallowUnnecessaryNamedArgumentsRule` | `steevanb.unnecessaryNamedArguments` | A named argument that could be passed positionally is reported |
 | `CoverageTargetRule` | `steevanb.singleCoverageTarget`, `steevanb.mirroredCoverageTarget` | A test class covers a single class or trait, the one it mirrors |
 | `DisallowConstantsInTestsExtension` | `steevanb.disallowConstantsInTests` | A `TestCase` uses literal values, not constants of the tested code |
+| `DisallowAbsenceComparisonRule` | `steevanb.notNullComparison`, `steevanb.notFalseComparison`, `steevanb.notEmptyArrayComparison`, `steevanb.notEmptyStringComparison`, `steevanb.notPregMatchComparison` | A condition tests what is wanted, not what is not wanted |
+| `DisallowUnwantedBranchFirstRule` | `steevanb.unwantedTernaryBranchFirst`, `steevanb.unwantedIfBranchFirst` | The first of two branches is the wanted one |
 
 ## Installation
 
@@ -100,6 +102,47 @@ final class FooTest extends TestCase
     }
 }
 ```
+
+### `DisallowAbsenceComparisonRule`
+
+A condition says what the code wants, not what it does not want: `!==` and `!=` are reported when one of the operands,
+on either side, is `null`, `false`, `[]` or `''`, and when the result of `preg_match()` is compared to `1`.
+For `null` and `false`, the message suggests the test to write from the type of the expression.
+
+```php
+$error !== null; // ✘ is_string($error), for a string|null
+$user !== null; // ✘ $user instanceof \App\User, for a User|null
+strtotime($value) !== false; // ✘ is_int(strtotime($value))
+$lines !== []; // ✘ count($lines) > 0
+$line !== ''; // ✘ strlen($line) > 0
+preg_match('/a/', $line) !== 1; // ✘ preg_match('/a/', $line) === 1, and swap the branches
+
+$previous === null; // ✔ the absence is what is wanted
+$edited->email !== $user->email; // ✔ the difference is what is wanted
+```
+
+### `DisallowUnwantedBranchFirstRule`
+
+When a condition has two branches, the wanted one comes first. A ternary or an `if` / `else` is reported when its whole
+condition is a comparison (`===` or `==`) with `null`, `false`, `[]` or `''`, or a negated `instanceof`.
+
+```php
+$user === null ? null : $user->email; // ✘ $user instanceof \App\User ? $user->email : null
+$value === '' ? null : $value; // ✘ strlen($value) > 0 ? $value : null
+
+if ($user instanceof User === false) { // ✘ if ($user instanceof User), and swap the branches
+    // ...
+} else {
+    // ...
+}
+
+if ($user instanceof User === false) { // ✔ a guard, without else
+    throw new \Exception();
+}
+```
+
+An `if` with an `elseif` (or an `else if`) is not reported, nor is the comparison of a boolean with `false`
+(`$isActive === false ? 'no' : 'yes'`): `false` is then a value, not an absence.
 
 ## Development
 
