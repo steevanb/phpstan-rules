@@ -91,7 +91,7 @@ final readonly class DisallowUnnecessaryNamedArgumentsRule implements Rule
     private function hasNamedArgument(CallLike $node): bool
     {
         foreach ($node->getArgs() as $arg) {
-            if ($arg->name !== null) {
+            if ($arg->name instanceof Identifier) {
                 return true;
             }
         }
@@ -200,9 +200,9 @@ final readonly class DisallowUnnecessaryNamedArgumentsRule implements Rule
     {
         $namedPositions = new IntegerCollection();
         foreach ($node->getArgs() as $arg) {
-            $position = $arg->name === null
-                ? false
-                : array_search($arg->name->toString(), $parameterNames->toArray(), true);
+            $position = $arg->name instanceof Identifier
+                ? array_search($arg->name->toString(), $parameterNames->toArray(), true)
+                : false;
             if (is_int($position)) {
                 $namedPositions->add($position);
             }

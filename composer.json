@@ -1,6 +1,6 @@
 {
     "name": "steevanb/phpstan-rules",
-    "description": "PHPStan rules: unnecessary named arguments, one mirrored coverage target per test, no class constants in tests",
+    "description": "PHPStan rules: unnecessary named arguments, one mirrored coverage target per test, no class constants in tests, conditions testing what is wanted",
     "license": "Apache-2.0",
     "type": "phpstan-extension",
     "keywords": [

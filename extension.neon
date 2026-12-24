@@ -18,6 +18,10 @@ parametersSchema:
     ])
 services:
     -
+        class: Steevanb\PhpStanRules\Condition\AbsenceComparisonFactory
+    -
+        class: Steevanb\PhpStanRules\Condition\WantedConditionPrinter
+    -
         class: Steevanb\PhpStanRules\Rule\CoverageTargetRule
         arguments:
             testNamespacePrefixes: %steevanbPhpStanRules.coverageTarget.testNamespacePrefixes%
@@ -32,5 +36,13 @@ services:
             - phpstan.restrictedClassConstantUsageExtension
     -
         class: Steevanb\PhpStanRules\Rule\DisallowUnnecessaryNamedArgumentsRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Steevanb\PhpStanRules\Rule\DisallowAbsenceComparisonRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Steevanb\PhpStanRules\Rule\DisallowUnwantedBranchFirstRule
         tags:
             - phpstan.rules.rule

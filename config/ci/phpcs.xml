@@ -4,6 +4,8 @@
     <arg name="warning-severity" value="0"/>
     <exclude-pattern>/var</exclude-pattern>
     <exclude-pattern>/vendor</exclude-pattern>
+    <exclude-pattern>/tests/Fixture/Rule/DisallowAbsenceComparison</exclude-pattern>
+    <exclude-pattern>/tests/Fixture/Rule/DisallowUnwantedBranchFirst</exclude-pattern>
     <arg name="report" value="Steevanb\PhpCodeSniffs\Reports\Steevanb"/>
     <arg name="cache" value="../../var/ci/phpcs/cache"/>
     <arg name="report" value="full"/>
