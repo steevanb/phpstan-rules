@@ -1,5 +1,10 @@
 ### master
 
+### [0.2.0](../../compare/0.1.1...0.2.0) - 2026-12-24
+
+- Add rule `DisallowAbsenceComparisonRule`: `!==` and `!=` with `null`, `false`, `[]` or `''`, and `preg_match()` compared to `1` with them, are reported.
+- Add rule `DisallowUnwantedBranchFirstRule`: a ternary or an `if` / `else` whose first branch is the unwanted one is reported.
+
 ### [0.1.1](../../compare/0.1.0...0.1.1) - 2026-12-19
 
 - Fix `DisallowConstantsInTestsExtension`: allow `::class`, that PHPStan 2.4 reports as a class constant.
