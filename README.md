@@ -1,5 +1,7 @@
 # steevanb/phpstan-rules
 
+[Changelog](changelog.md).
+
 PHPStan rules:
 
 | Rule | Identifier(s) | Purpose |
