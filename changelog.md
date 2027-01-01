@@ -1,5 +1,8 @@
 ### master
 
+- **Breaking**: PHP `^8.6` and PHPStan `^2.4.1` are required.
+- Add rule `PreciseTypeRule`: the type of a return, a parameter or a property, or its PHPDoc, less precise than what PHPStan infers is reported. It is enabled by default: new errors can appear.
+
 ### [0.2.0](../../compare/0.1.1...0.2.0) - 2026-12-24
 
 - Add rule `DisallowAbsenceComparisonRule`: `!==` and `!=` with `null`, `false`, `[]` or `''`, and `preg_match()` compared to `1` with them, are reported.

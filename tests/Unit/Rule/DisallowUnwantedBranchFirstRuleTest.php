@@ -152,6 +152,7 @@ final class DisallowUnwantedBranchFirstRuleTest extends RuleTestCase
         );
     }
 
+    /** @return non-empty-string */
     private function getFixture(string $fixture): string
     {
         return dirname(__DIR__, 2) . '/Fixture/Rule/DisallowUnwantedBranchFirst/' . $fixture . '.php';

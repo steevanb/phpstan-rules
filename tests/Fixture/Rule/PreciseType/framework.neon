@@ -1,0 +1,5 @@
+services:
+    -
+        class: Steevanb\PhpStanRules\Tests\Fixture\Rule\PreciseType\FrameworkExtension
+        tags:
+            - phpstan.properties.readWriteExtension

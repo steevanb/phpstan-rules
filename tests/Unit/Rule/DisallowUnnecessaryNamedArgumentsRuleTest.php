@@ -152,6 +152,7 @@ final class DisallowUnnecessaryNamedArgumentsRuleTest extends RuleTestCase
         return new DisallowUnnecessaryNamedArgumentsRule(static::createReflectionProvider());
     }
 
+    /** @return non-empty-string */
     private function getFixture(string $fixture): string
     {
         return dirname(__DIR__, 2)

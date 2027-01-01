@@ -46,3 +46,42 @@ services:
         class: Steevanb\PhpStanRules\Rule\DisallowUnwantedBranchFirstRule
         tags:
             - phpstan.rules.rule
+    -
+        class: Steevanb\PhpStanRules\PreciseType\CommonObjectTypeFinder
+    -
+        class: Steevanb\PhpStanRules\PreciseType\TypeConverter
+    -
+        class: Steevanb\PhpStanRules\PreciseType\TypeGeneralizer
+    -
+        class: Steevanb\PhpStanRules\PreciseType\TypeNarrower
+    -
+        class: Steevanb\PhpStanRules\Collector\ArgumentCollector
+        tags:
+            - phpstan.collector
+    -
+        class: Steevanb\PhpStanRules\Collector\DeclarationCollector
+        tags:
+            - phpstan.collector
+    -
+        class: Steevanb\PhpStanRules\Collector\InheritedImplementationCollector
+        tags:
+            - phpstan.collector
+    -
+        class: Steevanb\PhpStanRules\Collector\PropertyAssignmentCollector
+        tags:
+            - phpstan.collector
+    -
+        class: Steevanb\PhpStanRules\Collector\PropertyDeclarationCollector
+        tags:
+            - phpstan.collector
+    -
+        class: Steevanb\PhpStanRules\Collector\ReturnCollector
+        tags:
+            - phpstan.collector
+    -
+        class: Steevanb\PhpStanRules\Rule\PreciseTypeRule
+        arguments:
+            projectType: %projectType%
+            checkTooWideReturnTypesInProtectedAndPublicMethods: %checkTooWideReturnTypesInProtectedAndPublicMethods%
+        tags:
+            - phpstan.rules.rule
