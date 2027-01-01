@@ -6,6 +6,7 @@
     <exclude-pattern>/vendor</exclude-pattern>
     <exclude-pattern>/tests/Fixture/Rule/DisallowAbsenceComparison</exclude-pattern>
     <exclude-pattern>/tests/Fixture/Rule/DisallowUnwantedBranchFirst</exclude-pattern>
+    <exclude-pattern>/tests/Fixture/Rule/PreciseType</exclude-pattern>
     <arg name="report" value="Steevanb\PhpCodeSniffs\Reports\Steevanb"/>
     <arg name="cache" value="../../var/ci/phpcs/cache"/>
     <arg name="report" value="full"/>

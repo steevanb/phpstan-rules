@@ -211,6 +211,7 @@ final readonly class DisallowUnnecessaryNamedArgumentsRule implements Rule
         return $namedPositions;
     }
 
+    /** @return int<0, max> */
     private function countPositionalArguments(CallLike $node): int
     {
         return count(
@@ -218,6 +219,7 @@ final readonly class DisallowUnnecessaryNamedArgumentsRule implements Rule
         );
     }
 
+    /** @return non-empty-string */
     private function createMessage(
         StringCollection $unnecessaryNames,
         ExtendedMethodReflection|FunctionReflection $callee,
@@ -234,6 +236,7 @@ final readonly class DisallowUnnecessaryNamedArgumentsRule implements Rule
         );
     }
 
+    /** @return non-empty-string */
     private function getCalleeName(ExtendedMethodReflection|FunctionReflection $callee): string
     {
         return $callee instanceof ExtendedMethodReflection

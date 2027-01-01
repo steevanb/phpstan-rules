@@ -126,6 +126,7 @@ final readonly class CoverageTargetRule implements Rule
         );
     }
 
+    /** @param class-string $testClass */
     private function getMirroredName(string $testClass): ?string
     {
         $mirroredName = $this->removePrefix($testClass, $this->testNamespacePrefixes);

@@ -11,8 +11,11 @@ PHPStan rules:
 | `DisallowConstantsInTestsExtension` | `steevanb.disallowConstantsInTests` | A `TestCase` uses literal values, not constants of the tested code |
 | `DisallowAbsenceComparisonRule` | `steevanb.notNullComparison`, `steevanb.notFalseComparison`, `steevanb.notEmptyArrayComparison`, `steevanb.notEmptyStringComparison`, `steevanb.notPregMatchComparison` | A condition tests what is wanted, not what is not wanted |
 | `DisallowUnwantedBranchFirstRule` | `steevanb.unwantedTernaryBranchFirst`, `steevanb.unwantedIfBranchFirst` | The first of two branches is the wanted one |
+| `PreciseTypeRule` | `steevanb.returnType.*`, `steevanb.parameterType.*`, `steevanb.propertyType.*` | A declared type, or its PHPDoc, is as precise as what PHPStan infers |
 
 ## Installation
+
+PHP 8.6 and PHPStan 2.4 are required.
 
 ```bash
 composer require --dev steevanb/phpstan-rules
@@ -143,6 +146,108 @@ if ($user instanceof User === false) { // ✔ a guard, without else
 
 An `if` with an `elseif` (or an `else if`) is not reported, nor is the comparison of a boolean with `false`
 (`$isActive === false ? 'no' : 'yes'`): `false` is then a value, not an absence.
+
+### `PreciseTypeRule`
+
+The declared type of a return, a parameter or a property is compared with everything the project returns, passes or
+assigns. When PHPStan infers something more precise, the error gives the type to write, native or in the PHPDoc.
+
+```php
+private function getAge(): mixed // ✘ int
+{
+    return 1;
+}
+
+public function getAnimal(bool $isDog): object // ✘ AnimalInterface, implemented by both
+{
+    return $isDog ? new Dog() : new Cat();
+}
+
+/** @return array<string> */
+private function getNames(string $name): array // ✘ @return non-empty-list<string>
+{
+    return [$name, 'Rex'];
+}
+
+/** @param array<string, int|string> $dog */
+private function save(array $dog): void // ✘ @param array{id: int, name: string} $dog
+{
+}
+
+public function decode(string $json): mixed // ✔ json_decode() returns mixed
+{
+    return json_decode($json);
+}
+```
+
+Each refinement has its own identifier, after `steevanb.returnType.`, `steevanb.parameterType.` or
+`steevanb.propertyType.`, so that it can be ignored alone. A type missing several of them is reported once by
+refinement, with the same type to write.
+
+| Identifier | Declared | Expected |
+| --- | --- | --- |
+| `mixed` | `mixed`, `list<mixed>` | `int`, `list<int>` |
+| `object` | `object` | `Dog`, or the common interface or parent class of `Dog` and `Cat` |
+| `concreteClass` | `AnimalInterface` | `Dog`, for a return type only |
+| `arrayShape` | `array<string, int\|string>` | `array{id: int, name: string}` |
+| `list` | `array<string>` | `list<string>` |
+| `arrayKey` | `array<int>` | `array<string, int>` |
+| `nonEmptyArray` | `list<string>` | `non-empty-list<string>` |
+| `classString` | `string` | `class-string<Dog>` |
+| `numericString` | `string` | `numeric-string` |
+| `nonEmptyString` | `string` | `non-empty-string` |
+| `intRange` | `int` | `int<0, max>` |
+
+```neon
+parameters:
+    ignoreErrors:
+        -
+            identifier: steevanb.returnType.nonEmptyString
+```
+
+What is checked depends on the `projectType` parameter of PHPStan, `open` by default:
+
+| Case | `closed` (application) | `open` (library) |
+| --- | --- | --- |
+| Parameters | Every visibility | Private methods only |
+| Properties | Every visibility | `private` and `private(set)` only |
+| Return type of a function, or of a method that can't be overridden | Checked | Checked |
+| Return type of an overridable method | Compared with what the method and the ones overriding it return | Not checked |
+| Return type of an abstract or interface method | Compared with what the implementations return, for `mixed`, `object` and `list` only | Not checked |
+
+With `open`, `checkTooWideReturnTypesInProtectedAndPublicMethods: true` also enables the checks of the overridable
+methods.
+
+**The whole project must be analysed**, tests included: with `phpstan analyse src/Foo`, the calls, the assignments and
+the overriding methods of the other directories are unknown.
+
+These cases are not reported:
+
+- `mixed`, when PHPStan infers `mixed`
+- an interface or a parent class as the type of a parameter or a property: depending on the abstraction is what is
+  wanted. A mock given by a test is the mocked class
+- a parameter without any visible call, a property without any visible assignment, or only `null`
+- a parameter of a method used as a callable (`$this->foo(...)`, `$this->foo(1, ?)`, `[$this, 'foo']`) or called with
+  argument unpacking: what it receives is unknown
+- a property written by reference, with hooks, or that a `ReadWritePropertiesExtension` says read or written by a
+  framework, as phpstan-doctrine does
+- a type imposed by an interface or a parent class
+- a literal value: `return 1;` expects `int`, not `1`
+- generators, closures, constants, `iterable`, `callable` and the types of a generic class (`Collection<int, mixed>`)
+- what PHPStan already reports: a missing type, or a member of an union which is never used
+
+Every case, with the reaction of the rule, is in [tests/Fixture/Rule/PreciseType](tests/Fixture/Rule/PreciseType).
+
+These options of PHPStan report the types this rule leaves to it:
+
+```neon
+parameters:
+    checkMissingCallableSignature: true
+    checkTooWideReturnTypesInProtectedAndPublicMethods: true
+    reportAnyTypeWideningInVarTag: true
+    featureToggles:
+        reportNestedTooWideType: true
+```
 
 ## Development
 

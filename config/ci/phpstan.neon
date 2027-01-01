@@ -21,6 +21,26 @@ parameters:
         - ../../tests
     excludePaths:
         - ../../tests/Fixture
+    ignoreErrors:
+        # The precise types are built by looking at the structure of the types, not only at what they accept.
+        -
+            identifier: phpstanApi.instanceofType
+            path: ../../src/PreciseType
+        -
+            identifier: phpstanApi.instanceofAssumption
+            path: ../../src/Collector
+        # PHPStan has no other way to know what is assigned to a property, wherever the assignment is.
+        -
+            identifiers:
+                - phpstanApi.class
+                - phpstanApi.method
+            path: ../../src/Collector/PropertyAssignmentCollector.php
+        # These types can't be written in a PHPDoc without the class or the function of the template.
+        -
+            identifiers:
+                - phpstanApi.constructor
+                - phpstanApi.method
+            path: ../../tests/Unit/PreciseType/TypeConverterTest.php
     tmpDir: ../../var/ci/phpstan
     filesRootDir: /app
     steevanbPhpStanRules:

@@ -16,13 +16,14 @@ use Steevanb\PhpStanRules\Extension\DisallowConstantsInTestsExtension;
 #[CoversClass(DisallowConstantsInTestsExtension::class)]
 final class DisallowConstantsInTestsExtensionTest extends RuleTestCase
 {
-    /** @return list<string> */
+    /** @return non-empty-list<non-empty-string> */
     #[\Override]
     public static function getAdditionalConfigFiles(): array
     {
         return [self::getFixture('config.neon')];
     }
 
+    /** @return non-empty-string */
     private static function getFixture(string $fixture): string
     {
         return dirname(__DIR__, 2) . '/Fixture/Extension/DisallowConstantsInTests/' . $fixture;

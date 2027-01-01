@@ -117,6 +117,7 @@ final class CoverageTargetRuleTest extends RuleTestCase
             : new CoverageTargetRule([], []);
     }
 
+    /** @return non-empty-string */
     private function getFixture(string $fixture): string
     {
         return dirname(__DIR__, 2) . '/Fixture/Rule/CoverageTarget/' . $fixture . '.php';

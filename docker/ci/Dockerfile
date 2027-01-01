@@ -1,4 +1,4 @@
-FROM php:8.5.10-cli-alpine3.24
+FROM php:8.6.1-cli-alpine3.25
 
 COPY --from=composer:2.10.3 /usr/bin/composer /usr/local/bin/composer
 
@@ -7,13 +7,17 @@ ENV COMPOSER_HOME=/composer
 
 COPY composer.json ${COMPOSER_HOME}/composer.json
 
+# pcov 1.0.12 does not compile with PHP 8.6: the fix is merged but not released, use the next release when there is one.
+ARG PCOV_COMMIT=3795c08561d69ca7f55f693492de59a65a6a182d
+
 RUN \
-    apk add --no-cache python3 zip git icu-dev icu-data-full bzip2-dev \
-    && docker-php-ext-install bcmath bz2 intl pcntl \
-    && apk add --no-cache --virtual .pcov-build-deps ${PHPIZE_DEPS} \
-    && pecl install pcov-1.0.12 \
-    && docker-php-ext-enable pcov \
-    && apk del .pcov-build-deps \
+    apk add --no-cache python3 zip git icu-dev icu-data-full bzip2-dev oniguruma-dev \
+    && docker-php-source extract \
+    && mkdir /usr/src/php/ext/pcov \
+    && wget https://github.com/krakjoe/pcov/archive/${PCOV_COMMIT}.tar.gz -O /tmp/pcov.tar.gz \
+    && tar -xzf /tmp/pcov.tar.gz -C /usr/src/php/ext/pcov --strip-components=1 \
+    && docker-php-ext-install bcmath bz2 intl mbstring pcntl pcov \
+    && docker-php-source delete \
     && composer global up \
     && ln -s ${COMPOSER_HOME}/vendor/bin/composer-require-checker /usr/local/bin/composer-require-checker \
     && ln -s ${COMPOSER_HOME}/vendor/bin/phpcs /usr/local/bin/phpcs \
